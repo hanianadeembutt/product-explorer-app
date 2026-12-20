@@ -10,7 +10,7 @@ function ProductDetails() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch(`https://dummyjson.com/products/${id}`)
+    fetch(`https://makeup-api.herokuapp.com/api/v1/products/${id}.json`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Product not found");
@@ -18,7 +18,16 @@ function ProductDetails() {
         return response.json();
       })
       .then((data) => {
-        setProduct(data);
+        setProduct({
+          id: data.id,
+          title: data.name,
+          description: data.description || "No description available.",
+          price: Number(data.price) || 0,
+          rating: data.rating || 0,
+          thumbnail: data.image_link,
+          category: data.product_type || "Makeup",
+          brand: data.brand || "Unknown Brand",
+        });
         setLoading(false);
       })
       .catch(() => {
@@ -31,16 +40,15 @@ function ProductDetails() {
     return <h2 className="text-center mt-10">Loading...</h2>;
   }
 
-  if (error) {
-    return <p className="text-center text-red-500 mt-10">{error}</p>;
+  if (error || !product) {
+    return <p className="text-center text-red-500 mt-10">
+      {error || "Product not found"}
+    </p>;
   }
 
   return (
     <div className="container mx-auto p-6">
-      <Link
-        to="/products"
-        className="text-blue-600 underline"
-      >
+      <Link to="/products" className="text-blue-600 underline">
         ← Back to Products
       </Link>
 
@@ -52,29 +60,19 @@ function ProductDetails() {
         />
 
         <div>
-          <h1 className="text-3xl font-bold">
-            {product.title}
-          </h1>
+          <h1 className="text-3xl font-bold">{product.title}</h1>
 
           <p className="text-gray-600 mt-4">
             {product.description}
           </p>
 
-          <p className="text-2xl font-bold text-blue-600 mt-4">
-            ${product.price}
+          <p className="text-2xl font-bold text-pink-600 mt-4">
+            ${product.price.toFixed(2)}
           </p>
 
-          <p className="mt-2">
-            Category: {product.category}
-          </p>
-
-          <p className="mt-2">
-            Rating: ⭐ {product.rating}
-          </p>
-
-          <p className="mt-2">
-            Brand: {product.brand || "Not available"}
-          </p>
+          <p className="mt-2">Category: {product.category}</p>
+          <p className="mt-2">Rating: ⭐ {product.rating}</p>
+          <p className="mt-2">Brand: {product.brand}</p>
         </div>
       </div>
     </div>

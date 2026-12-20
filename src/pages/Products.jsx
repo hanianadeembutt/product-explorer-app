@@ -14,21 +14,40 @@ function Products() {
   const debouncedSearch = useDebounce(search, 500);
 
   useEffect(() => {
-    fetch("https://dummyjson.com/products")
-      .then((response) => response.json())
+    fetch("https://makeup-api.herokuapp.com/api/v1/products.json")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("API request failed");
+        }
+        return response.json();
+      })
       .then((data) => {
-        setProducts(data.products);
+      const makeupProducts = data
+  .filter((item) => item.name && item.image_link)
+  .slice(0, 50)
+  .map((item) => ({
+            id: item.id,
+            title: item.name,
+            description: item.description || "No description available.",
+            price: Number(item.price) || 0,
+            rating: item.rating || 0,
+            thumbnail: item.image_link,
+            category: item.product_type || "makeup",
+            brand: item.brand || "Unknown Brand",
+          }));
+
+        setProducts(makeupProducts);
         setLoading(false);
       })
       .catch(() => {
-        setError("Products load nahi ho sake!");
+        setError("Makeup products load nahi ho sake!");
         setLoading(false);
       });
   }, []);
 
   const categories = [
     "all",
-    ...new Set(products.map((product) => product.category))
+    ...new Set(products.map((product) => product.category)),
   ];
 
   const filteredProducts = products.filter((product) => {
@@ -43,7 +62,7 @@ function Products() {
   });
 
   if (loading) {
-    return <h2 className="text-center mt-10">Loading...</h2>;
+    return <h2 className="text-center mt-10">Loading Makeup Products...</h2>;
   }
 
   if (error) {
@@ -53,7 +72,7 @@ function Products() {
   return (
     <div className="container mx-auto p-6">
       <h1 className="text-3xl font-bold text-center">
-        Our Products
+        Makeup Collection
       </h1>
 
       <SearchBar search={search} setSearch={setSearch} />
@@ -66,11 +85,15 @@ function Products() {
         >
           {categories.map((item) => (
             <option key={item} value={item}>
-              {item === "all" ? "All Categories" : item}
+              {item === "all" ? "All Makeup" : item}
             </option>
           ))}
         </select>
       </div>
+
+      <p className="text-center mb-4">
+        Showing {filteredProducts.length} makeup products
+      </p>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {filteredProducts.map((product) => (
